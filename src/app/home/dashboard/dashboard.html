@@ -1,0 +1,108 @@
+<div class="dashboard-wrap">
+
+    <!-- Header -->
+    <header class="page-header">
+        <div class="title-block">
+            <h1>Projects Dashboard</h1>
+            <p class="subtitle">Track progress & project workflow — everything at a glance.</p>
+        </div>
+
+        <div class="controls">
+            <div class="filters-row">
+                <input class="search-input" type="text" placeholder="Search projects..." [(ngModel)]="searchText"
+                    (input)="applyFilters()" />
+
+                <select class="status-select" [(ngModel)]="filterStatus" (change)="applyFilters()">
+                    <option value="all">All Status</option>
+                    <option value="Planning">Planning</option>
+                    <option value="In Progress">In Progress</option>
+                    <option value="Testing">Testing</option>
+                    <option value="On Hold">On Hold</option>
+                    <option value="Completed">Completed</option>
+                    <option value="Cancelled">Cancelled</option>
+                </select>
+
+                <button class="view-toggle" (click)="toggleGrid()">
+                    <span *ngIf="isGrid">List View</span>
+                    <span *ngIf="!isGrid">Grid View</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Stats -->
+    <section class="stats-grid" *ngIf="!loading">
+        <div class="stat-card">
+            <p class="stat-title">Total Projects</p>
+            <p class="stat-value">{{ totalProjects }}</p>
+        </div>
+        <div class="stat-card">
+            <p class="stat-title">Planning</p>
+            <p class="stat-value">{{ planning }}</p>
+        </div>
+        <div class="stat-card">
+            <p class="stat-title">In Progress</p>
+            <p class="stat-value">{{ inProgress }}</p>
+        </div>
+        <div class="stat-card">
+            <p class="stat-title">On Hold</p>
+            <p class="stat-value">{{ holdProjects }}</p>
+        </div>
+        <div class="stat-card">
+            <p class="stat-title">Testing</p>
+            <p class="stat-value">{{ testing }}</p>
+        </div>
+        <div class="stat-card">
+            <p class="stat-title">Completed</p>
+            <p class="stat-value">{{ completed }}</p>
+        </div>
+        <div class="stat-card">
+            <p class="stat-title">Cancelled</p>
+            <p class="stat-value">{{ cancelled }}</p>
+        </div>
+    </section>
+
+    <!-- Projects -->
+    <section class="projects-grid" [class.grid]="isGrid" [class.list]="!isGrid" *ngIf="!loading">
+        <article class="project-card" *ngFor="let project of filtered" (click)="goToProject(project.projectId)">
+            <div class="project-head">
+                <div class="left">
+                    <h3 class="project-name">{{ project.name }}</h3>
+                    <p class="project-desc">{{ project.description }}</p>
+                </div>
+                <div class="right">
+                    <div class="status-badge" [ngClass]="project.status.toLowerCase().replace(' ', '-')">
+                        {{ project.status }}
+                    </div>
+                    <span class="priority-badge" [ngClass]="project.priority.toLowerCase()">
+                        ● {{ project.priority }}
+                    </span>
+                </div>
+            </div>
+
+            <div class="project-dates">
+                <span class="start">Start: {{ project.startDate | date:'mediumDate' }}</span>
+                <span class="due">Due: {{ project.dueDate | date:'mediumDate' }}</span>
+            </div>
+
+            <div class="progress-track">
+                <div class="progress-fill" [style.width]="project.progressPercentage + '%'"></div>
+                <span class="progress-label">{{ project.progressPercentage }}%</span>
+            </div>
+
+            <div class="budget">
+                <span>💰 Budget: {{ project.budget | currency:'INR':'symbol' }}</span>
+            </div>
+        </article>
+    </section>
+
+    <!-- Skeleton Loader -->
+    <section class="projects-grid skeleton-grid" *ngIf="loading">
+        <div class="skeleton-card" *ngFor="let n of [1,2,3,4]">
+            <div class="s-line title"></div>
+            <div class="s-line sub"></div>
+            <div class="s-line progress"></div>
+        </div>
+    </section>
+
+</div>

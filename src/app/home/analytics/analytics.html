@@ -1,0 +1,55 @@
+<div class="analytics-container">
+    <h2>User Activity Analytics</h2>
+
+    <!-- Filter Buttons -->
+    <div class="time-filters">
+        <button (click)="applyFilter('today')" [class.active]="filter === 'today'">Today</button>
+        <button (click)="applyFilter('week')" [class.active]="filter === 'week'">This Week</button>
+        <button (click)="applyFilter('month')" [class.active]="filter === 'month'">This Month</button>
+        <button (click)="applyFilter('all')" [class.active]="filter === 'all'">All</button>
+    </div>
+
+    <!-- Summary Cards -->
+    <div class="summary-cards">
+        <div class="card">
+            <h3>Total Tasks</h3>
+            <span>{{ totalTasks }}</span>
+        </div>
+        <div class="card">
+            <h3>Completed Tasks</h3>
+            <span>{{ completedTasks }}</span>
+        </div>
+        <div class="card">
+            <h3>Pending Tasks</h3>
+            <span>{{ pendingTasks }}</span>
+        </div>
+    </div>
+
+    <!-- Project-wise Summary Table -->
+    <div class="project-summary">
+        <h3>Projects</h3>
+        <table>
+            <thead>
+                <tr>
+                    <th>Project Name</th>
+                    <th>Total Tasks</th>
+                    <th>Completed</th>
+                    <th>Pending</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr *ngFor="let project of projects">
+                    <td>{{ project.name }}</td>
+                    <td>{{ project.summary.total }}</td>
+                    <td>{{ project.summary.completed }}</td>
+                    <td>{{ project.summary.pending }}</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <!-- Graph -->
+    <div class="chart-wrapper">
+        <canvas id="taskChart"></canvas>
+    </div>
+</div>

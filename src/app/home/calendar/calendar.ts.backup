@@ -1,0 +1,297 @@
+this.showNotification('Please select a date!', 'error');
+return false;
+    }
+
+if (!this.newEventTitle.trim()) {
+  this.showNotification('Event title is required!', 'error');
+  return false;
+}
+
+if (this.newEventTitle.trim().length > 100) {
+  this.showNotification('Event title cannot exceed 100 characters!', 'error');
+  return false;
+}
+
+// REMOVED: Frontend date validation to avoid conflicts
+// Let backend handle all validation
+
+// Validate time format if provided
+if (this.newEventTime && !/^([0-1]?[0-9]|2[0-3]):[0-5][0-9]$/.test(this.newEventTime)) {
+  this.showNotification('Please enter a valid time in HH:MM format!', 'error');
+  return false;
+}
+
+return true;
+  }
+
+// ----------------- Calendar Methods -----------------
+generateCalendar(month: number, year: number) {
+  const firstDay = new Date(year, month, 1);
+  const lastDay = new Date(year, month + 1, 0);
+  const startDay = firstDay.getDay();
+  const totalDays = lastDay.getDate();
+  this.calendarDays = [];
+
+  // Previous month days
+  for (let i = 0; i < startDay; i++) {
+    this.calendarDays.push({
+      date: new Date(year, month, 1 - (startDay - i)),
+      otherMonth: true
+    });
+  }
+
+  // Current month days
+  for (let i = 1; i <= totalDays; i++) {
+    this.calendarDays.push({
+      date: new Date(year, month, i),
+      otherMonth: false
+    });
+  }
+
+  // Next month days to complete the grid
+  const remainingDays = 42 - this.calendarDays.length;
+  for (let i = 1; i <= remainingDays; i++) {
+    this.calendarDays.push({
+      date: new Date(year, month + 1, i),
+      otherMonth: true
+    });
+  }
+}
+
+prevMonth() {
+  if (this.selectedMonth === 0) {
+    this.selectedMonth = 11;
+    this.selectedYear--;
+  } else {
+    this.selectedMonth--;
+  }
+  this.generateCalendar(this.selectedMonth, this.selectedYear);
+}
+
+nextMonth() {
+  if (this.selectedMonth === 11) {
+    this.selectedMonth = 0;
+    this.selectedYear++;
+  } else {
+    this.selectedMonth++;
+  }
+  this.generateCalendar(this.selectedMonth, this.selectedYear);
+}
+
+onMonthChange(monthIndex: number) {
+  this.selectedMonth = monthIndex;
+  this.generateCalendar(this.selectedMonth, this.selectedYear);
+}
+
+onYearChange(year: number) {
+  this.selectedYear = year;
+  this.generateCalendar(this.selectedMonth, this.selectedYear);
+}
+
+formatKey(date: Date): string {
+  const y = date.getFullYear();
+  const m = (date.getMonth() + 1).toString().padStart(2, '0');
+  const d = date.getDate().toString().padStart(2, '0');
+  return `${y}-${m}-${d}`;
+}
+
+getEventsForDate(date: Date): EventItem[] {
+  return this.events[this.formatKey(date)] || [];
+}
+
+processEvents(rawEvents: EventItem[]) {
+  this.events = {};
+  rawEvents.forEach(ev => {
+    const dates = this.getRepeatedDates(ev);
+    dates.forEach(dateStr => {
+      this.addEventToMap(ev, dateStr);
+    });
+  });
+}
+
+
+addEventToMap(ev: EventItem, dateStr: string) {
+  if (!this.events[dateStr]) this.events[dateStr] = [];
+  this.events[dateStr].push(ev);
+}
+
+// ----------------- Popup Methods -----------------
+openDatePopup(day: Date) {
+  this.selectedDate = day;
+  this.popupMode = 'list';
+  this.resetForm();
+  this.errorMessage = '';
+}
+
+goToDate(date: Date) {
+  this.openDatePopup(date);
+}
+
+startAddEvent() {
+  if (!this.selectedDate) {
+    this.selectedDate = new Date();
+    this.openDatePopup(this.selectedDate);
+    setTimeout(() => {
+      this.popupMode = 'add';
+      // ✅ Auto-select the creator
+      this.selectedUsers = [this.userId];
+    }, 50);
+  } else {
+    this.popupMode = 'add';
+    // ✅ Auto-select the creator
+    this.selectedUsers = [this.userId];
+  }
+  this.errorMessage = '';
+}
+
+
+startEditEvent(ev: EventItem) {
+  this.popupMode = 'edit';
+  this.editingEventId = this.getEventId(ev);
+  this.newEventTitle = ev.eventName;
+  this.newEventCategory = ev.type;
+  this.newEventTime = ev.time || '';
+  this.newEventRepeat = ev.repeat || 'none';
+  this.newEventRepeatEnd = ev.repeatEnd || '';
+
+  // FIX: Ensure user IDs are numbers
+  this.selectedUsers = ev.users.map(id => Number(id));
+
+  this.errorMessage = '';
+}
+
+cancelForm() {
+  this.popupMode = 'list';
+  this.resetForm();
+  this.errorMessage = '';
+}
+
+closePopup() {
+  this.selectedDate = null;
+  this.resetForm();
+  this.errorMessage = '';
+}
+
+resetForm() {
+  this.newEventTitle = '';
+  this.newEventCategory = 'work';
+  this.newEventTime = '';
+  this.newEventRepeat = 'none';
+  this.newEventRepeatEnd = '';
+  this.selectedUsers = [];
+  this.showUserDropdown = false;
+  this.editingEventId = null;
+}
+
+// ----------------- Helper Methods -----------------
+getCategory(key: CategoryKey) {
+  return this.categories.find(c => c.key === key) || null;
+}
+
+getMemberNames(userIds: number[] | undefined): string {
+  if (!userIds || userIds.length === 0) return 'No members';
+  return userIds.map(id => {
+    const user = this.users.find(u => u.id === id);
+    return user ? user.name : 'Unknown User';
+  }).join(', ');
+}
+
+  get eventsForSelectedDate(): EventItem[] {
+  if (!this.selectedDate) return [];
+  return this.getEventsForDate(this.selectedDate);
+}
+
+isToday(date: Date): boolean {
+  const today = new Date();
+  return date.getDate() === today.getDate()
+    && date.getMonth() === today.getMonth()
+    && date.getFullYear() === today.getFullYear();
+}
+
+previewForDate(date: Date, limit: number = 3): EventItem[] {
+  return this.getEventsForDate(date).slice(0, limit);
+}
+
+countEventsForDate(date: Date): number {
+  return this.getEventsForDate(date).length;
+}
+
+toggleUserSelection(userId: number) {
+  const numericUserId = Number(userId);
+  if (numericUserId === this.userId) return;
+
+
+  const index = this.selectedUsers.indexOf(numericUserId);
+  if (index > -1) {
+    this.selectedUsers.splice(index, 1);
+  } else {
+    this.selectedUsers.push(numericUserId);
+  }
+  console.log('👥 Selected Users:', this.selectedUsers);
+}
+
+isUserSelected(userId: number): boolean {
+  return this.selectedUsers.includes(Number(userId));
+}
+
+getSelectedUserLabels(): string {
+  if (!this.selectedUsers.length) return 'Select Members';
+  return this.users
+    .filter(u => this.selectedUsers.includes(u.id))
+    .map(u => u.name)
+    .join(', ');
+}
+
+  // Helper to get event ID (handles both _id and id)
+  private getEventId(ev: EventItem): string | null {
+  return ev._id || null;
+}
+
+  // Notification helper
+  private showNotification(message: string, type: 'success' | 'error' | 'info' = 'info') {
+  if (type === 'error') {
+    alert(`Error: ${message}`);
+  } else {
+    alert(message);
+  }
+}
+
+  private getRepeatedDates(ev: EventItem): string[] {
+  if (!ev.repeat || ev.repeat === 'none' || !ev.repeatEnd) return [ev.date];
+
+  const dates: string[] = [];
+  const startDate = new Date(ev.date);
+  const endDate = new Date(ev.repeatEnd);
+
+  startDate.setHours(0, 0, 0, 0);
+  endDate.setHours(0, 0, 0, 0);
+
+  let current = new Date(startDate);
+
+  while (current <= endDate) {
+    dates.push(this.formatKey(current));
+
+    // Increment date based on repeat type
+    switch (ev.repeat) {
+      case 'daily':
+        current.setDate(current.getDate() + 1);
+        break;
+      case 'weekly':
+        current.setDate(current.getDate() + 7);
+        break;
+      case 'monthly':
+        current.setMonth(current.getMonth() + 1);
+        break;
+      case 'yearly':
+        current.setFullYear(current.getFullYear() + 1);
+        break;
+      default:
+        current = new Date(endDate.getTime() + 1); // break loop
+    }
+  }
+
+  return dates;
+}
+
+
+}

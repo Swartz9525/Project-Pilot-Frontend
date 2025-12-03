@@ -1,0 +1,29 @@
+<div class="login-container">
+    <h1>Project Pilot</h1>
+    <h2>Welcome Back</h2>
+
+    <div class="login-box">
+        <form (ngSubmit)="onLogin()" #loginForm="ngForm">
+            <div class="form-group">
+                <label for="email">Email:</label>
+                <input type="email" id="email" name="email" [(ngModel)]="email" required
+                    placeholder="Enter your email" />
+            </div>
+
+            <div class="form-group">
+                <label for="password">Password:</label>
+                <input type="password" id="password" name="password" [(ngModel)]="password" required
+                    placeholder="Enter your password" />
+            </div>
+
+            <button type="submit" [disabled]="loading">
+                {{ loading ? 'Logging in...' : 'Login' }}
+            </button>
+        </form>
+
+        <p class="signup-text">
+            Don't have an account?
+            <a routerLink="/register">Sign up</a>
+        </p>
+    </div>
+</div>

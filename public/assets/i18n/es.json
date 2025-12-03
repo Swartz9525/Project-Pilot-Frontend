@@ -1,0 +1,26 @@
+{
+    "SETTINGS": {
+        "TITLE": "Configuración",
+        "THEME": "Tema",
+        "LANGUAGE": "Idioma",
+        "LIGHT": "Claro",
+        "DARK": "Oscuro",
+        "SYSTEM": "Predeterminado del sistema",
+        "SAVE": "Guardar cambios"
+    },
+    "SIDEBAR": {
+        "DASHBOARD": "Panel",
+        "PROJECTS": "Proyectos",
+        "TASKS": "Tareas",
+        "CALENDAR": "Calendario",
+        "SETTINGS": "Configuración",
+        "LOGOUT": "Cerrar sesión"
+    },
+    "COMMON": {
+        "EDIT": "Editar",
+        "DELETE": "Eliminar",
+        "CANCEL": "Cancelar",
+        "SAVE": "Guardar",
+        "SEARCH": "Buscar..."
+    }
+}

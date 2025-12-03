@@ -1,0 +1,42 @@
+<div class="security-wrapper container py-5">
+    <div class="header mb-4">
+        <h2 class="fw-bold mb-1">Security Settings</h2>
+        <p class="text-muted">Manage your password, authentication, and login security.</p>
+    </div>
+
+    <!-- Change Password -->
+    <div class="card security-section">
+        <h5 class="mb-3">🔑 Change Password</h5>
+        <div class="input-group">
+            <input type="password" placeholder="Current Password" [(ngModel)]="currentPassword" />
+            <input type="password" placeholder="New Password" [(ngModel)]="newPassword" />
+            <input type="password" placeholder="Confirm New Password" [(ngModel)]="confirmPassword" />
+        </div>
+        <button class="btn btn-primary mt-3" (click)="changePassword()">Update Password</button>
+    </div>
+
+    <!-- 2FA Section -->
+    <div class="card security-section">
+        <h5 class="mb-3">📱 Two-Factor Authentication (2FA)</h5>
+        <p class="text-muted mb-3">
+            Protect your account by enabling two-step verification.
+        </p>
+        <button class="btn btn-outline-primary" (click)="toggle2FA()">
+            {{ twoFAEnabled ? 'Disable 2FA' : 'Enable 2FA' }}
+        </button>
+    </div>
+
+    <!-- Recent Logins -->
+    <div class="card security-section">
+        <h5 class="mb-3">🕒 Recent Logins</h5>
+        <ul class="recent-logins">
+            <li *ngFor="let login of recentLogins">
+                <div class="login-item">
+                    <span class="device">{{ login.device }}</span>
+                    <span class="location">{{ login.location }}</span>
+                    <span class="time">{{ login.time }}</span>
+                </div>
+            </li>
+        </ul>
+    </div>
+</div>

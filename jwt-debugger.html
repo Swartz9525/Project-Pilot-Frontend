@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>JWT Token Debugger</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            max-width: 800px;
+            margin: 50px auto;
+            padding: 20px;
+            background: #f5f5f5;
+        }
+        .container {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        h1 { color: #333; }
+        .token-info {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 5px;
+            margin: 15px 0;
+            border-left: 4px solid #007bff;
+        }
+        .error { border-left-color: #dc3545; }
+        .success { border-left-color: #28a745; }
+        button {
+            background: #007bff;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            margin: 5px;
+        }
+        button:hover { background: #0056b3; }
+        .danger { background: #dc3545; }
+        .danger:hover { background: #c82333; }
+        pre {
+            background: #f8f9fa;
+            padding: 10px;
+            border-radius: 5px;
+            overflow-x: auto;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🔐 JWT Token Debugger</h1>
+        
+        <div id="tokenStatus"></div>
+        
+        <button onclick="checkToken()">Check Current Token</button>
+        <button onclick="decodeToken()">Decode Token</button>
+        <button class="danger" onclick="clearToken()">Clear Token & Logout</button>
+        
+        <div id="output"></div>
+    </div>
+
+    <script>
+        function checkToken() {
+            const token = localStorage.getItem('token');
+            const user = localStorage.getItem('user');
+            const output = document.getElementById('output');
+            
+            if (!token) {
+                output.innerHTML = '<div class="token-info error"><strong>❌ No token found</strong><br>You need to log in first.</div>';
+                return;
+            }
+            
+            output.innerHTML = `
+                <div class="token-info success">
+                    <strong>✅ Token found</strong><br>
+                    <strong>User:</strong> ${user ? JSON.parse(user).username : 'N/A'}<br>
+                    <strong>Token (first 50 chars):</strong> ${token.substring(0, 50)}...
+                </div>
+            `;
+        }
+        
+        function decodeToken() {
+            const token = localStorage.getItem('token');
+            const output = document.getElementById('output');
+            
+            if (!token) {
+                output.innerHTML = '<div class="token-info error"><strong>❌ No token to decode</strong></div>';
+                return;
+            }
+            
+            try {
+                // Decode JWT (without verification)
+                const base64Url = token.split('.')[1];
+                const base64 = base64Url.replace(/-/g, '+').replace(/_/g, '/');
+                const jsonPayload = decodeURIComponent(atob(base64).split('').map(c => {
+                    return '%' + ('00' + c.charCodeAt(0).toString(16)).slice(-2);
+                }).join(''));
+                
+                const decoded = JSON.parse(jsonPayload);
+                const now = Math.floor(Date.now() / 1000);
+                const isExpired = decoded.exp < now;
+                
+                output.innerHTML = `
+                    <div class="token-info ${isExpired ? 'error' : 'success'}">
+                        <strong>${isExpired ? '❌ Token Expired' : '✅ Token Valid'}</strong><br>
+                        <strong>User ID:</strong> ${decoded.id}<br>
+                        <strong>Email:</strong> ${decoded.email}<br>
+                        <strong>Issued:</strong> ${new Date(decoded.iat * 1000).toLocaleString()}<br>
+                        <strong>Expires:</strong> ${new Date(decoded.exp * 1000).toLocaleString()}<br>
+                        <strong>Time until expiry:</strong> ${isExpired ? 'EXPIRED' : Math.floor((decoded.exp - now) / 3600) + ' hours'}
+                    </div>
+                    <pre>${JSON.stringify(decoded, null, 2)}</pre>
+                `;
+            } catch (err) {
+                output.innerHTML = `<div class="token-info error"><strong>❌ Error decoding token:</strong> ${err.message}</div>`;
+            }
+        }
+        
+        function clearToken() {
+            if (confirm('Are you sure you want to clear the token and logout?')) {
+                localStorage.removeItem('token');
+                localStorage.removeItem('user');
+                document.getElementById('output').innerHTML = '<div class="token-info success"><strong>✅ Token cleared!</strong><br>Please log in again to get a fresh token.</div>';
+            }
+        }
+        
+        // Auto-check on load
+        window.onload = checkToken;
+    </script>
+</body>
+</html>

@@ -1,0 +1,37 @@
+<div class="user-details-container" *ngIf="user">
+
+    <!-- USER CARD -->
+    <div class="user-card" (click)="toggleDetails()">
+        <img class="avatar" [src]="user.avatar || 'https://i.pravatar.cc/100?u=' + user.user_Id">
+        <div class="info">
+            <h3>{{ user.username }}</h3>
+            <p>User ID: {{ user.user_Id }}</p>
+            <span class="role">{{ user.role }}</span>
+        </div>
+    </div>
+
+</div>
+
+<!-- FULL USER DETAILS MODAL -->
+<div class="modal-overlay" *ngIf="showFullDetails" (click)="toggleDetails()">
+    <div class="modal" (click)="$event.stopPropagation()">
+        <button class="close-btn" (click)="toggleDetails()">✖</button>
+
+        <div class="modal-header">
+            <img class="modal-avatar" [src]="user?.avatar || 'https://i.pravatar.cc/150?u=' + user?.user_Id">
+            <h2>{{ user?.username }}</h2>
+            <p class="modal-role">{{ user?.role }} • {{ user?.position }}</p>
+        </div>
+
+        <div class="modal-body">
+            <div class="detail-row"><strong>User ID:</strong> {{ user?.user_Id }}</div>
+            <div class="detail-row"><strong>Email:</strong> {{ user?.email || 'N/A' }}</div>
+            <div class="detail-row"><strong>Mobile:</strong> {{ user?.mobile || 'N/A' }}</div>
+            <div class="detail-row"><strong>DOB:</strong> {{ user?.dob | date:'shortDate' }}</div>
+            <div class="detail-row"><strong>Gender:</strong> {{ user?.gender || 'N/A' }}</div>
+            <div class="detail-row"><strong>Bio:</strong> {{ user?.bio || 'N/A' }}</div>
+            <div class="detail-row"><strong>Skills:</strong> {{ user?.skills?.join(', ') || 'No skills added' }}</div>
+        </div>
+
+    </div>
+</div>

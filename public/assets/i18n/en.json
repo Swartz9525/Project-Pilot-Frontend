@@ -1,0 +1,26 @@
+{
+    "SETTINGS": {
+        "TITLE": "Settings",
+        "THEME": "Theme",
+        "LANGUAGE": "Language",
+        "LIGHT": "Light",
+        "DARK": "Dark",
+        "SYSTEM": "System Default",
+        "SAVE": "Save Changes"
+    },
+    "SIDEBAR": {
+        "DASHBOARD": "Dashboard",
+        "PROJECTS": "Projects",
+        "TASKS": "Tasks",
+        "CALENDAR": "Calendar",
+        "SETTINGS": "Settings",
+        "LOGOUT": "Logout"
+    },
+    "COMMON": {
+        "EDIT": "Edit",
+        "DELETE": "Delete",
+        "CANCEL": "Cancel",
+        "SAVE": "Save",
+        "SEARCH": "Search..."
+    }
+}

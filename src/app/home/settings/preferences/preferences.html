@@ -1,0 +1,53 @@
+<div class="preferences-wrapper container py-5">
+    <div class="header mb-4">
+        <h2 class="fw-bold mb-1">Preferences</h2>
+        <p class="text-muted">Customize your workspace appearance and settings.</p>
+    </div>
+
+    <!-- Theme -->
+    <div class="card preference-card">
+        <h5 class="mb-3">🌓 Theme</h5>
+        <div class="theme-options">
+            <label>
+                <input type="radio" name="theme" value="light" [(ngModel)]="theme" /> Light
+            </label>
+            <label>
+                <input type="radio" name="theme" value="dark" [(ngModel)]="theme" /> Dark
+            </label>
+            <label>
+                <input type="radio" name="theme" value="system" [(ngModel)]="theme" /> System Default
+            </label>
+        </div>
+    </div>
+
+    <!-- Notifications -->
+    <div class="card preference-card">
+        <h5 class="mb-3">🔔 Notifications</h5>
+        <div class="toggle-group">
+            <label>
+                <input type="checkbox" [(ngModel)]="emailNotifications" />
+                <span>Email Notifications</span>
+            </label>
+            <label>
+                <input type="checkbox" [(ngModel)]="pushNotifications" />
+                <span>Push Notifications</span>
+            </label>
+        </div>
+    </div>
+
+    <!-- Language -->
+    <div class="card preference-card">
+        <h5 class="mb-3">💬 Language</h5>
+        <select class="form-select" [(ngModel)]="language">
+            <option>English</option>
+            <option>Hindi</option>
+            <option>Spanish</option>
+            <option>French</option>
+        </select>
+    </div>
+
+    <!-- Save -->
+    <div class="text-end mt-4">
+        <button class="btn btn-primary px-4 py-2" (click)="savePreferences()">Save Changes</button>
+    </div>
+</div>

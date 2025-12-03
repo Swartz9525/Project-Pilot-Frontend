@@ -1,0 +1,108 @@
+.sidebar {
+    width: 100%;
+    height: 100vh;
+    min-height: 100vh;
+    /* Full viewport height — no overflow */
+    background: #28282B;
+    color: #e2e8f0;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: 1.4rem 1rem;
+    border-radius: 0 12px 12px 0;
+    /* Rounded only on right side */
+    overflow-y: auto;
+    box-shadow: 4px 0 12px rgba(0, 0, 0, 0.08);
+    transition: all 0.3s ease;
+    box-sizing: border-box;
+
+    .sidebar-header {
+        .user-greeting {
+            font-size: 1rem;
+            color: #94a3b8;
+            font-weight: 500;
+            margin-bottom: 0.3rem;
+        }
+
+        .logo {
+            font-size: 1.3rem;
+            font-weight: 700;
+            color: #60a5fa;
+
+            span {
+                color: #93c5fd;
+            }
+        }
+    }
+
+    .sidebar-nav {
+        margin-top: 1.8rem;
+        display: flex;
+        flex-direction: column;
+        gap: 0.6rem;
+        flex-grow: 1;
+
+        a {
+            color: #cbd5e1;
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            gap: 0.8rem;
+            font-weight: 500;
+            padding: 0.6rem 0.8rem;
+            border-radius: 8px;
+            transition: background 0.25s ease, color 0.25s ease, transform 0.2s ease;
+
+            &:hover {
+                background: rgba(96, 165, 250, 0.1);
+                color: #60a5fa;
+                transform: translateX(3px);
+            }
+
+            &.active {
+                background: rgba(96, 165, 250, 0.15);
+                color: #60a5fa;
+                font-weight: 600;
+                border-left: 3px solid #60a5fa;
+                padding-left: calc(0.8rem - 3px);
+            }
+        }
+    }
+
+    .sidebar-footer {
+        margin-top: 1rem;
+
+        button {
+            width: 100%;
+            padding: 0.7rem;
+            border: none;
+            border-radius: 8px;
+            background: rgba(96, 165, 250, 0.15);
+            color: #60a5fa;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.25s ease;
+
+            &:hover {
+                background: rgba(96, 165, 250, 0.25);
+            }
+        }
+    }
+}
+
+/* Optional: Hide scrollbar */
+.sidebar::-webkit-scrollbar {
+    width: 6px;
+}
+
+.sidebar::-webkit-scrollbar-thumb {
+    background: rgba(255, 255, 255, 0.15);
+    border-radius: 4px;
+}
+
+/* Responsive tweak: reduce sidebar padding on small screens */
+@media (max-height: 600px) {
+    .sidebar {
+        padding: 1rem 0.8rem;
+    }
+}

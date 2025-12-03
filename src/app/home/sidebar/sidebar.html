@@ -1,0 +1,22 @@
+<aside class="sidebar">
+    <!-- 🌟 Header -->
+    <div class="sidebar-header">
+        <h1 class="user-greeting">Hi, {{ username }}</h1>
+        <h2 class="logo">Welcome to 🚀 <span>Project Pilot</span></h2>
+    </div>
+
+    <!-- 🧭 Navigation -->
+    <nav class="sidebar-nav">
+        <a routerLink="/dashboard" routerLinkActive="active">🏠 Dashboard</a>
+        <a routerLink="/projects&teams" routerLinkActive="active">👥 Projects & Teams</a>
+        <a routerLink="/tasks" routerLinkActive="active">✅ Tasks</a>
+        <a routerLink="/calendar" routerLinkActive="active">📅 Calendar</a>
+        <a routerLink="/analytics" routerLinkActive="active">📊 Analytics</a>
+        <a routerLink="/settings" routerLinkActive="active">⚙️ Settings</a>
+    </nav>
+
+    <!-- 🚪 Footer -->
+    <div class="sidebar-footer">
+        <button (click)="logout()">Logout</button>
+    </div>
+</aside>

@@ -1,0 +1,252 @@
+<div class="project-page" *ngIf="project; else loadingTemplate">
+
+    <!-- ============================
+       1. PROJECT DETAILS
+  ============================= -->
+    <div class="section project-details">
+
+        <!-- HEADER ROW -->
+        <div class="header-row">
+            <h2 class="project-title">{{ project.name }}</h2>
+
+            <!-- Edit Mode for Status & Priority -->
+            <div *ngIf="editingProject" class="edit-badges">
+                <select [(ngModel)]="editProjectCache.priority" class="priority-select">
+                    <option value="Low">Low Priority</option>
+                    <option value="Medium">Medium Priority</option>
+                    <option value="High">High Priority</option>
+                </select>
+                <select [(ngModel)]="editProjectCache.status" class="status-select">
+                    <option value="Planning">Planning</option>
+                    <option value="In Progress">In Progress</option>
+                    <option value="On Hold">On Hold</option>
+                    <option value="Testing">Testing</option>
+                    <option value="Completed">Completed</option>
+                    <option value="Cancelled">Cancelled</option>
+                </select>
+                <button class="btn-save-small" (click)="updateProjectDetails()">Save</button>
+                <button class="btn-cancel-small" (click)="cancelProjectEdit()">Cancel</button>
+            </div>
+
+            <!-- View Mode for Status & Priority -->
+            <div *ngIf="!editingProject" class="view-badges">
+                <span class="priority-badge {{ project.priority }} priority-row">
+                    <label>Priority : </label>
+                    {{ project.priority ? (project.priority | titlecase) : 'N/A' }}
+                </span>
+                <span class="status-badge" [class.in-progress]="project.status === 'In Progress'"
+                    [class.completed]="project.status === 'Completed'"
+                    [class.pending]="project.status === 'Planning' || project.status === 'On Hold'">
+                    {{ project.status || 'N/A' }}
+                </span>
+                <button class="btn-edit-small" (click)="editProject()">✏️ Edit</button>
+            </div>
+        </div>
+
+        <!-- DESCRIPTION -->
+        <p class="desc">{{ project.description }}</p>
+
+        <!-- META GRID -->
+        <div class="meta-grid">
+            <div class="meta-item">
+                <label>Client Name</label>
+                <span>{{ project.clientName || 'N/A' }}</span>
+            </div>
+            <div class="meta-item">
+                <label>Start Date</label>
+                <span>{{ project.startDate ? (project.startDate | date) : 'N/A' }}</span>
+            </div>
+            <div class="meta-item">
+                <label>Due Date</label>
+                <span>{{ project.dueDate ? (project.dueDate | date) : 'N/A' }}</span>
+            </div>
+            <div class="meta-item">
+                <label>Project ID</label>
+                <span>{{ project.projectId }}</span>
+            </div>
+            <!-- PROGRESS CIRCLE -->
+            <div class="meta-item" rowspan="2">
+                <div class="circle" [style.background]="getProgressStyle(project.progressPercentage)">
+                    <div class="inside-circle">{{ project.progressPercentage ?? 0 }}%</div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- ============================
+       2. TEAM MEMBERS
+  ============================= -->
+    <div class="section members">
+        <h3>Team Members</h3>
+
+        <div class="add-member">
+            <select [(ngModel)]="newMemberId">
+                <option value="">Select user</option>
+                <option *ngFor="let user of allUsers" [value]="user.user_Id">
+                    {{ user.username }} ({{ user.email }})
+                </option>
+            </select>
+            <button (click)="addMember()" [disabled]="!newMemberId">+ Add</button>
+        </div>
+
+        <div class="member-list" *ngIf="(project.members ?? []).length > 0; else noMembers">
+            <div class="member" *ngFor="let m of project.members">
+                <app-user-detail [id]="m.user_Id"></app-user-detail>
+                <button (click)="removeMember(m.user_Id)" class="remove-member">Remove</button>
+            </div>
+        </div>
+        <ng-template #noMembers>
+            <p>No members assigned yet.</p>
+        </ng-template>
+    </div>
+
+    <!-- ============================
+       3. TASKS SECTION
+  ============================= -->
+    <div class="section tasks">
+        <h3>Tasks</h3>
+
+        <div class="add-task">
+            <input type="text" placeholder="Task title" [(ngModel)]="newTask.title" />
+            <textarea placeholder="Description" [(ngModel)]="newTask.description"></textarea>
+
+            <select [(ngModel)]="newTask.priority">
+                <option value="">Priority</option>
+                <option value="low">Low</option>
+                <option value="medium">Medium</option>
+                <option value="high">High</option>
+            </select>
+
+            <input type="date" [(ngModel)]="newTask.dueDate" [min]="today" />
+
+            <select [(ngModel)]="newTask.assignedTo" multiple>
+                <option *ngFor="let m of (project.members ?? [])" [value]="m.user_Id">
+                    {{ m.username }}
+                </option>
+            </select>
+
+            <button (click)="addTask()">+ Add Task</button>
+        </div>
+
+        <div class="task-list" *ngIf="(project.tasks ?? []).length > 0; else noTasks">
+            <div class="task-card" *ngFor="let t of project.tasks">
+
+                <!-- EDIT MODE -->
+                <ng-container *ngIf="editingTaskId === t.taskId; else viewMode">
+                    <div class="edit-task-form">
+                        <!-- Title -->
+                        <div class="form-row">
+                            <div class="form-group full-width">
+                                <label>Task Title</label>
+                                <input [(ngModel)]="editCache.title" placeholder="Enter task title"
+                                    class="input-field" />
+                            </div>
+                        </div>
+
+                        <!-- Description -->
+                        <div class="form-row">
+                            <div class="form-group full-width">
+                                <label>Description</label>
+                                <textarea [(ngModel)]="editCache.description" placeholder="Enter task description"
+                                    class="textarea-field" rows="3"></textarea>
+                            </div>
+                        </div>
+
+                        <!-- Priority and Due Date Row -->
+                        <div class="form-row two-cols">
+                            <div class="form-group">
+                                <label>Priority</label>
+                                <select [(ngModel)]="editCache.priority" class="select-field">
+                                    <option value="low">🟢 Low</option>
+                                    <option value="medium">🟡 Medium</option>
+                                    <option value="high">🔴 High</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label>Due Date</label>
+                                <input type="date" [(ngModel)]="editCache.dueDate" [min]="today" class="input-field" />
+                            </div>
+                        </div>
+
+                        <!-- Assigned To -->
+                        <div class="form-row">
+                            <div class="form-group full-width">
+                                <label>Assign To Team Members</label>
+                                <select [(ngModel)]="editCache.assignedTo" multiple class="select-field multi-select">
+                                    <option *ngFor="let m of (project.members ?? [])" [value]="m.user_Id">
+                                        {{ m.username }}
+                                    </option>
+                                </select>
+                                <small class="help-text">Hold Ctrl (Cmd on Mac) to select multiple members</small>
+                            </div>
+                        </div>
+
+                        <!-- Completed Checkbox -->
+                        <div class="form-row">
+                            <div class="form-group checkbox-group">
+                                <label class="checkbox-label">
+                                    <input type="checkbox" [(ngModel)]="editCache.completed" class="checkbox-field" />
+                                    <span class="checkbox-text">✓ Mark as Completed</span>
+                                </label>
+                            </div>
+                        </div>
+
+                        <!-- Action Buttons -->
+                        <div class="edit-actions">
+                            <button (click)="saveUpdatedTask(t.taskId)" class="btn btn-save">
+                                <span>💾</span> Save Changes
+                            </button>
+                            <button (click)="cancelEdit()" class="btn btn-cancel">
+                                <span>✕</span> Cancel
+                            </button>
+                        </div>
+                    </div>
+                </ng-container>
+
+                <!-- VIEW MODE -->
+                <ng-template #viewMode>
+                    <div class="top">
+                        <h4>{{ t.title }}</h4>
+                        <span class="priority">{{ t.priority ? (t.priority | titlecase) : 'N/A' }}</span>
+                    </div>
+                    <p class="desc">{{ t.description }}</p>
+
+                    <div class="assignedTo" *ngIf="(t.assignedTo ?? []).length > 0; else noAssigned">
+                        <strong>Assigned To : </strong>
+                        <span *ngFor="let uid of t.assignedTo; let i = index">
+                            {{ getUsername(uid) }}<span *ngIf="i < ((t.assignedTo ?? []).length - 1)">, </span>
+                        </span>
+                    </div>
+                    <ng-template #noAssigned>
+                        <strong>Assigned To : </strong> None
+                    </ng-template>
+
+                    <div class="bottom">
+                        <span>Created At : {{ t.createdDate | date }}</span>
+                        <span>Due Date: {{ t.dueDate | date }}</span>
+                        <span class="completed" [class.done]="t.completed">
+                            {{ t.completed ? 'Completed' : 'Pending' }}
+                        </span>
+                        <span *ngIf="t.completed && t.completeDate" class="completed-date">
+                            Completed on: {{ t.completeDate | date }}
+                        </span>
+                        <div class="actions">
+                            <button (click)="editTask(t)">Edit</button>
+                            <button (click)="confirmDelete(t.taskId)">Delete</button>
+                        </div>
+                    </div>
+                </ng-template>
+
+            </div>
+        </div>
+        <ng-template #noTasks>
+            <p>No tasks yet.</p>
+        </ng-template>
+    </div>
+
+</div>
+
+<ng-template #loadingTemplate>
+    <div class="loading">Loading project…</div>
+</ng-template>

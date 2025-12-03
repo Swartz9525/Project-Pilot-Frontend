@@ -1,0 +1,81 @@
+<div class="tasks-container">
+    <h2 class="page-title">Your Tasks</h2>
+
+    <!-- ==========================
+         FILTER BAR
+    =========================== -->
+    <div class="filters-box">
+        <input type="text" placeholder="Search tasks..." [(ngModel)]="filters.search" (input)="applyFilters()"
+            class="search-input" />
+
+        <select [(ngModel)]="filters.priority" (change)="applyFilters()">
+            <option value="">All Priority</option>
+            <option value="High">High</option>
+            <option value="Medium">Medium</option>
+            <option value="Low">Low</option>
+        </select>
+
+        <select [(ngModel)]="filters.status" (change)="applyFilters()">
+            <option value="">All Status</option>
+            <option value="completed">Completed</option>
+            <option value="pending">Pending</option>
+        </select>
+    </div>
+
+    <!-- ==========================
+         PROJECT TASK GROUPS
+    =========================== -->
+    <div class="projects-wrapper">
+        <div class="project-group" *ngFor="let project of filteredProjects">
+
+            <!-- Project Header + Summary -->
+            <div class="project-header">
+                <h3>Project {{ project.projectId }}</h3>
+                <span class="count">
+                    Total: {{ project.summary?.total }},
+                    Pending: {{ project.summary?.pending }},
+                    Completed: {{ project.summary?.completed }}
+                </span>
+            </div>
+
+            <!-- No tasks message -->
+            <p *ngIf="project.tasks.length === 0" class="no-task">
+                No tasks found for this filter.
+            </p>
+
+            <!-- Task List -->
+            <div class="task-list">
+                <div class="task-card" *ngFor="let task of project.tasks" [class.completed]="task.completed">
+
+                    <div class="task-info">
+                        <h4 class="task-title">{{ task.title }}</h4>
+                        <p class="task-id">Task ID: {{ task.taskId }}</p>
+                        <p class="desc" *ngIf="task.description">{{ task.description }}</p>
+
+                        <div class="task-meta">
+                            <span class="badge priority-{{ task.priority }}">
+                                {{ task.priority | titlecase }}
+                            </span>
+                            <span class="badge due">
+                                Created At : {{ task.createdDate | date:'MMM d' }}
+                            </span>
+                            <span class="badge due" *ngIf="task.dueDate">
+                                Due Date : {{ task.dueDate | date:'MMM d' }}
+                            </span>
+                            <span class="badge assigned">
+                                Assigned To : {{ task.assignedTo.join(', ') }}
+                            </span>
+                            <span class="badge completed-date" *ngIf="task.completed && task.completeDate">
+                                Completed: {{ task.completeDate | date:'MMM d' }}
+                            </span>
+                        </div>
+                    </div>
+
+                    <button class="complete-btn" (click)="toggleTask(project.projectId, task)">
+                        ✔
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

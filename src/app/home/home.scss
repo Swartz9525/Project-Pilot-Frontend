@@ -1,0 +1,81 @@
+/* WRAPPER LAYOUT */
+.app-layout {
+    display: flex;
+    min-height: 100vh;
+    background: linear-gradient(180deg,
+            #edf6ff 0%,
+            #e7f1ff 40%,
+            #dceaff 100%);
+
+}
+
+/* FIXED SIDEBAR - consistent width across all pages */
+.sidebar-section {
+    width: 260px;
+    min-width: 260px;
+    /* Prevent sidebar from shrinking */
+    max-width: 260px;
+    /* Prevent sidebar from expanding */
+    background: #0f172a;
+    height: 100vh;
+    position: sticky;
+    top: 0;
+    overflow-y: auto;
+    scrollbar-width: none;
+    flex-shrink: 0;
+    /* Prevent sidebar from shrinking in flex layout */
+}
+
+.sidebar-section::-webkit-scrollbar {
+    display: none;
+}
+
+/* MAIN CONTENT AREA (scrolls itself) */
+.main-wrapper {
+    flex: 1;
+    min-height: 100vh;
+    min-width: 0;
+    /* Prevents content from overflowing */
+
+    display: flex;
+    flex-direction: column;
+    /* footer stays at bottom */
+}
+
+/* Content scrolls independently */
+.content-section {
+    flex: 1;
+    /* takes remaining height */
+    overflow-y: auto;
+    padding: 1.5rem;
+
+    scrollbar-width: none;
+}
+
+.content-section::-webkit-scrollbar {
+    display: none;
+}
+
+/* Footer sits naturally below content */
+app-footer {
+    background: #e2e8f0;
+    border-top: 1px solid #cbd5e1;
+    padding: 16px;
+    text-align: center;
+    font-size: 14px;
+}
+
+/* Responsive Design for Mobile/Tablet */
+@media (max-width: 768px) {
+    .app-layout {
+        flex-direction: column;
+    }
+
+    .sidebar-section {
+        width: 100%;
+        min-width: 100%;
+        max-width: 100%;
+        height: auto;
+        position: relative;
+    }
+}

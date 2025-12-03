@@ -1,0 +1,22 @@
+<div class="settings-wrapper">
+    <div class="settings-header">
+        <h2>⚙️ Account Settings</h2>
+        <p>Manage your personal info, preferences, and security all in one place.</p>
+    </div>
+
+    <div class="settings-tabs">
+        <a routerLink="/settings/profile" routerLinkActive="active" class="tab-link">
+            <i class="bi bi-person"></i> Profile
+        </a>
+        <a routerLink="/settings/preferences" routerLinkActive="active" class="tab-link">
+            <i class="bi bi-sliders"></i> Preferences
+        </a>
+        <a routerLink="/settings/security" routerLinkActive="active" class="tab-link">
+            <i class="bi bi-shield-lock"></i> Security
+        </a>
+    </div>
+
+    <div class="settings-content">
+        <router-outlet></router-outlet>
+    </div>
+</div>

@@ -1,0 +1,97 @@
+<div class="register-container">
+    <h1>Project Pilot</h1>
+    <h2>Create Account</h2>
+
+    <div class="register-box">
+        <form (ngSubmit)="onRegister()" #registerForm="ngForm">
+
+            <!-- USERNAME -->
+            <div class="form-group">
+                <label for="username">Full Name:</label>
+                <input type="text" id="username" name="username" [(ngModel)]="username" required
+                    placeholder="Enter your full name" />
+            </div>
+
+            <!-- EMAIL -->
+            <div class="form-group">
+                <label for="email">Email:</label>
+                <input type="email" id="email" name="email" [(ngModel)]="email" required
+                    placeholder="Enter your email" />
+            </div>
+
+            <!-- PASSWORD -->
+            <div class="form-group">
+                <label for="password">Password:</label>
+                <input type="password" id="password" name="password" [(ngModel)]="password" required
+                    placeholder="Enter your password" />
+            </div>
+
+            <!-- CONFIRM PASSWORD -->
+            <div class="form-group">
+                <label for="confirmPassword">Confirm Password:</label>
+                <input type="password" id="confirmPassword" name="confirmPassword" [(ngModel)]="confirmPassword"
+                    required placeholder="Confirm your password" />
+            </div>
+
+            <!-- MOBILE -->
+            <div class="form-group">
+                <label for="mobile">Mobile Number:</label>
+                <input type="tel" id="mobile" name="mobile" [(ngModel)]="mobile" required
+                    placeholder="Enter your mobile number (10 digits)" pattern="[0-9]{10}" maxlength="10"
+                    (input)="onMobileInput($event)" />
+            </div>
+
+            <!-- DOB & GENDER ROW -->
+            <div class="form-row">
+                <!-- DOB -->
+                <div class="form-group half-width">
+                    <label for="dob">Date of Birth:</label>
+                    <input type="date" id="dob" name="dob" [(ngModel)]="dob" required [max]="maxDate" />
+                </div>
+
+                <!-- GENDER -->
+                <div class="form-group half-width">
+                    <label for="gender">Gender:</label>
+                    <select id="gender" name="gender" [(ngModel)]="gender" required>
+                        <option value="" disabled selected>Select gender</option>
+                        <option value="male">Male</option>
+                        <option value="female">Female</option>
+                        <option value="other">Other</option>
+                    </select>
+                </div>
+            </div>
+
+
+            <!-- ROLE -->
+            <div class="form-group">
+                <label for="role">Role:</label>
+                <select id="role" name="role" [(ngModel)]="role" required>
+
+                    <option value="" disabled selected>Select job role</option>
+                    <option value="frontend developer">Frontend Developer</option>
+                    <option value="backend developer">Backend Developer</option>
+                    <option value="full stack developer">Full Stack Developer</option>
+                    <option value="ui/ux designer">UI/UX Designer</option>
+                    <option value="data analyst">Data Analyst</option>
+                    <option value="mobile developer">Mobile Developer</option>
+                    <option value="devops engineer">DevOps Engineer</option>
+                    <option value="test engineer">Test Engineer</option>
+                    <option value="java developer">Java Developer</option>
+                    <option value="qa engineer">QA Engineer</option>
+                    <option value="product manager">Product Manager</option>
+                    <option value="other">Other</option>
+
+                </select>
+            </div>
+
+            <button type="submit" [disabled]="loading">
+                {{ loading ? 'Creating account...' : 'Create Account' }}
+            </button>
+        </form>
+
+        <p class="signup-text">
+            Already have an account?
+            <a routerLink="/login">Login</a>
+        </p>
+    </div>
+</div>

@@ -1,0 +1,26 @@
+{
+    "SETTINGS": {
+        "TITLE": "الإعدادات",
+        "THEME": "السمة",
+        "LANGUAGE": "اللغة",
+        "LIGHT": "فاتح",
+        "DARK": "داكن",
+        "SYSTEM": "الوضع الافتراضي للنظام",
+        "SAVE": "حفظ التغييرات"
+    },
+    "SIDEBAR": {
+        "DASHBOARD": "لوحة القيادة",
+        "PROJECTS": "المشاريع",
+        "TASKS": "المهام",
+        "CALENDAR": "التقويم",
+        "SETTINGS": "الإعدادات",
+        "LOGOUT": "تسجيل الخروج"
+    },
+    "COMMON": {
+        "EDIT": "تعديل",
+        "DELETE": "حذف",
+        "CANCEL": "إلغاء",
+        "SAVE": "حفظ",
+        "SEARCH": "بحث..."
+    }
+}

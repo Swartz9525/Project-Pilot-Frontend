@@ -1,0 +1,199 @@
+<!-- ==========================
+     TOP BAR
+========================== -->
+<div class="top-bar">
+    <h1>Projects & Teams</h1>
+    <div class="filters">
+        <input type="text" placeholder="Search projects or members..." [(ngModel)]="searchText" (input)="applyFilters()"
+            class="search-input" />
+
+        <select [(ngModel)]="filterStatus" (change)="applyFilters()" class="status-dropdown">
+            <option value="all">All Status</option>
+            <option value="Planning">Planning</option>
+            <option value="In Progress">In Progress</option>
+            <option value="Completed">Completed</option>
+            <option value="On Hold">On Hold</option>
+        </select>
+
+        <div class="view-switch">
+            <button (click)="switchView('grid')" [class.active]="viewMode === 'grid'">Grid</button>
+            <button (click)="switchView('list')" [class.active]="viewMode === 'list'">List</button>
+        </div>
+
+        <button class="btn-add" (click)="openAddProject()">+ Add Project</button>
+    </div>
+</div>
+
+<!-- ==========================
+     SKELETON LOADING
+========================== -->
+<div class="projects-container skeleton" *ngIf="loading">
+    <div class="project-card skeleton-card" *ngFor="let n of [1,2,3]">
+        <div class="skeleton-title"></div>
+        <div class="skeleton-line"></div>
+        <div class="skeleton-members"></div>
+    </div>
+</div>
+
+<!-- ==========================
+     PROJECTS GRID / LIST
+========================== -->
+<div class="projects-container" *ngIf="!loading" [ngClass]="viewMode">
+    <div class="project-card" *ngFor="let project of filteredProjects" (click)="toggleExpand(project)"
+        [class.expanded]="project.expanded">
+
+        <!-- HEADER -->
+        <div class="project-header">
+            <div>
+                <h3>{{ project.name }}</h3>
+                <p class="description">{{ project.description }}</p>
+            </div>
+            <span>
+                <button (click)="openProject(project.projectId)">Open</button>
+            </span>
+            <span class="status" [class.in-progress]="project.status === 'In Progress'"
+                [class.completed]="project.status === 'Completed'"
+                [class.pending]="project.status === 'Planning' || project.status === 'On Hold'">
+                {{ project.status }}
+            </span>
+        </div>
+
+        <!-- DETAILS -->
+        <div class="project-details">
+            <p><strong>Client:</strong> {{ project.clientName || 'N/A' }}</p>
+            <p><strong>Start:</strong> {{ project.startDate | date:'shortDate' }}</p>
+            <p><strong>Due:</strong> {{ project.dueDate | date:'shortDate' }}</p>
+            <p><strong>Priority:</strong> {{ project.priority }}</p>
+
+            <!-- PROGRESS -->
+            <div class="circle" [style.background]="getProgressStyle(project.progressPercentage)">
+                <div class="inside-circle">{{ project.progressPercentage || 0 }}%</div>
+            </div>
+        </div>
+
+        <!-- TEAM MEMBERS -->
+        <div class="expand-section" [style.height]="project.expanded ? 'auto' : '0px'">
+            <div class="members">
+                <div class="member-card" *ngFor="let member of project.fullTeam" (click)="$event.stopPropagation()">
+                    <div class="user-card" (click)="fetchTeamMember(member.user_Id)">
+                        <img class="avatar" [src]="member.avatar || 'https://i.pravatar.cc/100?u=' + member.user_Id"
+                            alt="avatar">
+                        <div class="info">
+                            <h3>{{ member.username }}</h3>
+                            <span class="role">{{ member.role }}</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+<!-- ==========================
+     TEAM MEMBER DETAIL POPUP
+========================== -->
+<div class="member-detail-popup" *ngIf="selectedMember || memberLoading">
+    <div class="popup-content">
+        <button class="close-btn" (click)="selectedMember = null">✖</button>
+
+        <ng-container *ngIf="memberLoading">
+            <p>Loading member details...</p>
+        </ng-container>
+
+        <ng-container *ngIf="!memberLoading && selectedMember">
+            <img class="avatar" [src]="selectedMember.avatar || 'https://i.pravatar.cc/100?u=' + selectedMember.user_Id"
+                alt="avatar">
+            <h3>{{ selectedMember.username }}</h3>
+            <p><strong>Role:</strong> {{ selectedMember.role }}</p>
+            <p *ngIf="selectedMember.position"><strong>Position:</strong> {{ selectedMember.position }}</p>
+            <p *ngIf="selectedMember.email"><strong>Email:</strong> {{ selectedMember.email }}</p>
+            <p *ngIf="selectedMember.mobile"><strong>Mobile:</strong> {{ selectedMember.mobile }}</p>
+            <p *ngIf="selectedMember.dob"><strong>DOB:</strong> {{ selectedMember.dob | date:'mediumDate' }}</p>
+            <p *ngIf="selectedMember.gender"><strong>Gender:</strong> {{ selectedMember.gender }}</p>
+            <p *ngIf="selectedMember.skills && selectedMember.skills.length"><strong>Skills:</strong> {{
+                selectedMember.skills.join(', ') }}</p>
+            <p *ngIf="selectedMember.bio"><strong>Bio:</strong> {{ selectedMember.bio }}</p>
+        </ng-container>
+
+        <p *ngIf="memberError" class="error">{{ memberError }}</p>
+    </div>
+</div>
+
+<!-- ==========================
+     ADD PROJECT MODAL
+========================== -->
+<div class="modal-overlay" *ngIf="showAddProject" (click)="closeAddProject()">
+    <div class="modal" (click)="$event.stopPropagation()">
+        <button class="close-btn" (click)="closeAddProject()">✖</button>
+        <h2>Add New Project</h2>
+
+        <form (ngSubmit)="submitProject()" class="form-grid">
+            <div class="form-row">
+                <div class="form-group">
+                    <label>Project Name</label>
+                    <input type="text" [(ngModel)]="newProject.name" name="name" required />
+                </div>
+                <div class="form-group">
+                    <label>Category</label>
+                    <select [(ngModel)]="newProject.category" name="category" required>
+                        <option value="Web Development">Web Development</option>
+                        <option value="Mobile App">Mobile App</option>
+                        <option value="Data Science">Data Science</option>
+                        <option value="Infrastructure">Infrastructure</option>
+                        <option value="Other">Other</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Status</label>
+                    <select [(ngModel)]="newProject.status" name="status">
+                        <option>Planning</option>
+                        <option>In Progress</option>
+                        <option>Testing</option>
+                        <option>On Hold</option>
+                        <option>Completed</option>
+                        <option>Cancelled</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label>Client Name</label>
+                    <input type="text" [(ngModel)]="newProject.clientName" name="clientName" />
+                </div>
+                <div class="form-group">
+                    <label>Budget</label>
+                    <input type="number" [(ngModel)]="newProject.budget" name="budget" min="0" />
+                </div>
+                <div class="form-group">
+                    <label>Priority</label>
+                    <select [(ngModel)]="newProject.priority" name="priority">
+                        <option>Low</option>
+                        <option>Medium</option>
+                        <option>High</option>
+                        <option>Critical</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="form-group full-width">
+                <label>Description</label>
+                <textarea rows="3" [(ngModel)]="newProject.description" name="description" required></textarea>
+            </div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label>Start Date</label>
+                    <input type="date" [(ngModel)]="newProject.startDate" name="startDate" required />
+                </div>
+                <div class="form-group">
+                    <label>Due Date</label>
+                    <input type="date" [(ngModel)]="newProject.dueDate" name="dueDate" required />
+                </div>
+            </div>
+
+            <button type="submit" class="btn-save">Create Project</button>
+        </form>
+    </div>
+</div>

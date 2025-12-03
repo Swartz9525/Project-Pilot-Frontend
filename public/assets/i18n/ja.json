@@ -1,0 +1,26 @@
+{
+    "SETTINGS": {
+        "TITLE": "設定",
+        "THEME": "テーマ",
+        "LANGUAGE": "言語",
+        "LIGHT": "ライト",
+        "DARK": "ダーク",
+        "SYSTEM": "システムデフォルト",
+        "SAVE": "変更を保存"
+    },
+    "SIDEBAR": {
+        "DASHBOARD": "ダッシュボード",
+        "PROJECTS": "プロジェクト",
+        "TASKS": "タスク",
+        "CALENDAR": "カレンダー",
+        "SETTINGS": "設定",
+        "LOGOUT": "ログアウト"
+    },
+    "COMMON": {
+        "EDIT": "編集",
+        "DELETE": "削除",
+        "CANCEL": "キャンセル",
+        "SAVE": "保存",
+        "SEARCH": "検索..."
+    }
+}

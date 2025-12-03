@@ -1,0 +1,222 @@
+<div class="calendar-container">
+    <!-- Header with actions -->
+    <div class="calendar-header">
+        <div class="header-actions">
+            <button class="nav-btn" (click)="prevMonth()" title="Previous month">&lt;</button>
+
+            <select class="month-select" [ngModel]="selectedMonth" (ngModelChange)="onMonthChange($event)">
+                <option *ngFor="let m of monthNames; let i = index" [value]="i">{{ m }}</option>
+            </select>
+
+            <select class="year-select" [ngModel]="selectedYear" (ngModelChange)="onYearChange($event)">
+                <option *ngFor="let y of availableYears" [value]="y">{{ y }}</option>
+            </select>
+
+            <button class="nav-btn" (click)="nextMonth()" title="Next month">&gt;</button>
+
+            <button class="today-btn" (click)="goToDate(today)" title="Go to today">Today</button>
+        </div>
+
+        <!-- REMOVED: Main Add Event Button from header -->
+    </div>
+
+    <!-- Loading and Error States -->
+    <div *ngIf="isLoading" class="loading-state">
+        <div class="spinner"></div>
+        <p>Loading...</p>
+    </div>
+
+    <div *ngIf="errorMessage && !isLoading" class="error-state">
+        <p>{{ errorMessage }}</p>
+        <button (click)="loadEvents()">Retry</button>
+    </div>
+
+    <!-- Calendar Grid -->
+    <div *ngIf="!isLoading" class="calendar-wrapper">
+        <!-- Weekday Headers -->
+        <div class="weekday-row">
+            <div *ngFor="let wd of weekDays" class="weekday">{{ wd }}</div>
+        </div>
+
+        <!-- Calendar Days Grid -->
+        <div class="calendar-grid">
+            <div *ngFor="let day of calendarDays" class="calendar-day" [class.other-month]="day.otherMonth"
+                [class.today]="isToday(day.date)" [class.has-events]="countEventsForDate(day.date) > 0"
+                (click)="goToDate(day.date)">
+
+                <div class="day-header">
+                    <span class="day-number">{{ day.date.getDate() }}</span>
+                </div>
+
+                <div class="day-events-preview">
+                    <div *ngFor="let ev of previewForDate(day.date, 2)" class="event-preview-dot"
+                        [style.background]="getCategory(ev.type)?.color" [title]="ev.eventName">
+                    </div>
+
+                    <span *ngIf="countEventsForDate(day.date) > 2" class="more-events-badge">
+                        +{{ countEventsForDate(day.date) - 2 }}
+                    </span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Event Popup Modal -->
+    <div class="popup-overlay" *ngIf="selectedDate" (click)="closePopup()">
+        <div class="popup-container" (click)="$event.stopPropagation()">
+            <!-- Popup Header -->
+            <div class="popup-header">
+                <h3 class="popup-title">
+                    <ng-container *ngIf="popupMode === 'list'">
+                        Events on {{ selectedDate | date:'fullDate' }}
+                    </ng-container>
+                    <ng-container *ngIf="popupMode === 'add'">Add New Event</ng-container>
+                    <ng-container *ngIf="popupMode === 'edit'">Edit Event</ng-container>
+                </h3>
+                <button class="close-popup-btn" (click)="closePopup()" title="Close">
+                    ✖
+                </button>
+            </div>
+
+            <!-- Error Message Display -->
+            <div *ngIf="errorMessage" class="popup-error">
+                {{ errorMessage }}
+            </div>
+
+            <!-- LIST MODE: Event List -->
+            <div class="event-list-mode" *ngIf="popupMode === 'list'">
+                <div *ngIf="eventsForSelectedDate.length === 0" class="no-events-message">
+                    <p>No events scheduled for this day.</p>
+                    <!-- REMOVED: "Add Your First Event" button -->
+                </div>
+
+                <div *ngIf="eventsForSelectedDate.length > 0" class="events-list">
+                    <div *ngFor="let ev of eventsForSelectedDate" class="event-list-item">
+                        <div class="event-color-indicator" [style.background]="getCategory(ev.type)?.color"></div>
+
+                        <div class="event-details">
+                            <h4 class="event-title">{{ ev.eventName }}</h4>
+
+                            <div class="event-meta">
+                                <span class="event-category-badge">
+                                    {{ getCategory(ev.type)?.label }}
+                                </span>
+
+                                <span *ngIf="ev.time" class="event-time">
+                                    ⏰ {{ ev.time }}
+                                </span>
+
+                                <span *ngIf="ev.repeat && ev.repeat !== 'none'" class="event-repeat">
+                                    🔄 {{ ev.repeat | titlecase }}
+                                </span>
+                            </div>
+
+                            <div class="event-members">
+                                <small>Members: {{ getMemberNames(ev.users) }}</small>
+                            </div>
+                        </div>
+
+                        <div class="event-actions">
+                            <button class="edit-event-btn" (click)="startEditEvent(ev)" title="Edit event">
+                                Edit
+                            </button>
+                            <button class="delete-event-btn" (click)="deleteEvent(ev)" title="Delete event">
+                                Delete
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="list-mode-actions">
+                    <!-- KEPT: Only one Add Event button in the popup -->
+                    <button class="add-event-from-list-btn" (click)="startAddEvent()">
+                        + Add New Event
+                    </button>
+                </div>
+            </div>
+
+            <!-- ADD/EDIT MODE: Event Form -->
+            <div class="event-form-mode" *ngIf="popupMode === 'add' || popupMode === 'edit'">
+                <form class="event-form" (ngSubmit)="saveEvent()">
+                    <!-- Event Title -->
+                    <div class="form-group">
+                        <label for="eventTitle">Event Title *</label>
+                        <input type="text" id="eventTitle" [(ngModel)]="newEventTitle" name="eventTitle"
+                            placeholder="Enter event title" maxlength="100" required>
+                        <small class="char-counter">{{ newEventTitle.length }}/100</small>
+                    </div>
+
+                    <!-- Event Category -->
+                    <div class="form-group">
+                        <label for="eventCategory">Category *</label>
+                        <select id="eventCategory" [(ngModel)]="newEventCategory" name="eventCategory" required>
+                            <option *ngFor="let c of categories" [value]="c.key">
+                                {{ c.label }}
+                            </option>
+                        </select>
+                    </div>
+
+                    <!-- Event Time -->
+                    <div class="form-group">
+                        <label for="eventTime">Time</label>
+                        <input type="time" id="eventTime" [(ngModel)]="newEventTime" name="eventTime"
+                            placeholder="HH:MM">
+                    </div>
+
+                    <!-- Repeat Settings -->
+                    <div class="form-group">
+                        <label for="eventRepeat">Repeat</label>
+                        <select id="eventRepeat" [(ngModel)]="newEventRepeat" name="eventRepeat">
+                            <option value="none">Does not repeat</option>
+                            <option value="daily">Daily</option>
+                            <option value="weekly">Weekly</option>
+                            <option value="monthly">Monthly</option>
+                            <option value="yearly">Yearly</option>
+                        </select>
+                    </div>
+
+                    <!-- Repeat End Date (only show if repeating) -->
+                    <div class="form-group" *ngIf="newEventRepeat !== 'none'">
+                        <label for="eventRepeatEnd">Repeat End Date</label>
+                        <input type="date" id="eventRepeatEnd" [(ngModel)]="newEventRepeatEnd" name="eventRepeatEnd"
+                            [min]="formatKey(selectedDate!)">
+                        <small>Leave empty to repeat indefinitely</small>
+                    </div>
+
+                    <!-- Member Selection -->
+                    <div class="form-group" *ngIf="!noUsers">
+                        <label>Select Members</label>
+                        <div class="members-selection">
+                            <div *ngFor="let user of users" class="member-checkbox"
+                                (click)="toggleUserSelection(user.id)">
+                                <input type="checkbox" [checked]="isUserSelected(user.id)" [id]="'user-' + user.id"
+                                    readonly>
+                                <label [for]="'user-' + user.id">{{ user.name }}</label>
+                            </div>
+                        </div>
+                        <div class="selected-members-display">
+                            <small>Selected: {{ getSelectedUserLabels() }}</small>
+                        </div>
+                    </div>
+
+                    <div *ngIf="noUsers" class="no-users-message">
+                        <small>No other users available to add as members.</small>
+                    </div>
+
+                    <!-- Form Actions -->
+                    <div class="form-actions">
+                        <button type="button" class="cancel-form-btn" (click)="cancelForm()" [disabled]="isLoading">
+                            Cancel
+                        </button>
+                        <button type="submit" class="save-event-btn" [disabled]="isLoading">
+                            <span *ngIf="isLoading">Saving...</span>
+                            <span *ngIf="!isLoading">
+                                {{ popupMode === 'add' ? 'Add Event' : 'Update Event' }}
+                            </span>
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,100 @@
+<div class="profile-wrapper">
+    <div class="profile-container">
+        <h2 class="page-title">Profile Settings</h2>
+
+        <div class="profile-card">
+
+            <!-- Profile Header -->
+            <div class="profile-header text-center">
+                <div class="avatar-wrapper">
+                    <img [src]="user.avatar || 'https://i.pravatar.cc/100'" alt="User Avatar" class="avatar" />
+                </div>
+                <h4 class="user-name">{{ user.username }}</h4>
+                <p class="user-email">{{ user.email }}</p>
+            </div>
+
+            <form (ngSubmit)="onSave()" class="profile-form">
+
+                <!-- Two fields per row -->
+                <div class="row">
+                    <div class="form-group col">
+                        <label>User ID</label>
+                        <input type="text" [ngModel]="user.user_Id" name="user_Id" class="form-control" disabled />
+                    </div>
+                    <div class="form-group col">
+                        <label>Date of Birth</label>
+                        <input type="date" [ngModel]="user.dob | date:'yyyy-MM-dd'" name="dob" class="form-control"
+                            disabled />
+                    </div>
+                </div>
+
+                <div class="row">
+                    <div class="form-group col">
+                        <label>Gender</label>
+                        <input type="text" [ngModel]="user.gender" name="gender" class="form-control" disabled />
+                    </div>
+                    <div class="form-group col">
+                        <label>Role</label>
+                        <input type="text" [ngModel]="user.role" name="role" class="form-control" disabled />
+                    </div>
+                </div>
+
+                <div class="row">
+                    <div class="form-group col">
+                        <label>Position</label>
+                        <input type="text" [ngModel]="user.position" name="position" class="form-control" disabled />
+                    </div>
+                </div>
+
+                <hr>
+
+                <!-- Editable fields -->
+                <div class="row">
+                    <div class="form-group col">
+                        <label>Mobile Number</label>
+                        <input type="tel" [(ngModel)]="user.mobile" name="mobile" class="form-control"
+                            placeholder="Enter your 10-digit mobile number" pattern="[0-9]{10}" required />
+                    </div>
+                    <div class="form-group col">
+                        <label>Bio</label>
+                        <textarea [(ngModel)]="user.bio" name="bio" rows="3" class="form-control"
+                            placeholder="Write a short bio about yourself..."></textarea>
+                    </div>
+                </div>
+
+                <!-- Skills with chips -->
+                <div class="form-group">
+                    <label>Skills</label>
+                    <mat-form-field class="full-width-input">
+                        <mat-chip-grid #chipList aria-label="Skill selection">
+                            <mat-chip-row *ngFor="let skill of user.skills" (removed)="removeSkill(skill)"
+                                color="primary" selected>
+                                {{ skill }}
+                                <button matChipRemove aria-label="remove {{skill}}">
+                                    <mat-icon>cancel</mat-icon>
+                                </button>
+                            </mat-chip-row>
+
+                            <input placeholder="Add or select a skill..." [formControl]="skillCtrl"
+                                [matChipInputFor]="chipList" [matAutocomplete]="auto"
+                                [matChipInputSeparatorKeyCodes]="separatorKeysCodes"
+                                (matChipInputTokenEnd)="addSkill($event)">
+                        </mat-chip-grid>
+
+                        <mat-autocomplete #auto="matAutocomplete" (optionSelected)="selectedSkill($event)">
+                            <mat-option *ngFor="let skill of filteredSkills | async" [value]="skill">
+                                {{ skill }}
+                            </mat-option>
+                        </mat-autocomplete>
+                    </mat-form-field>
+                </div>
+
+                <!-- Save Button -->
+                <div class="form-actions">
+                    <button type="submit" class="btn-save">Save Changes</button>
+                </div>
+
+            </form>
+        </div>
+    </div>
+</div>

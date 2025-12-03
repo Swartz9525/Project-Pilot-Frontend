@@ -1,0 +1,26 @@
+{
+    "SETTINGS": {
+        "TITLE": "सेटिंग्स",
+        "THEME": "थीम",
+        "LANGUAGE": "भाषा",
+        "LIGHT": "लाइट",
+        "DARK": "डार्क",
+        "SYSTEM": "सिस्टम डिफ़ॉल्ट",
+        "SAVE": "परिवर्तन सहेजें"
+    },
+    "SIDEBAR": {
+        "DASHBOARD": "डैशबोर्ड",
+        "PROJECTS": "परियोजनाएं",
+        "TASKS": "कार्य",
+        "CALENDAR": "कैलेंडर",
+        "SETTINGS": "सेटिंग्स",
+        "LOGOUT": "लॉग आउट"
+    },
+    "COMMON": {
+        "EDIT": "संपादित करें",
+        "DELETE": "हटाएं",
+        "CANCEL": "रद्द करें",
+        "SAVE": "सहेजें",
+        "SEARCH": "खोजें..."
+    }
+}
