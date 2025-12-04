@@ -59,5 +59,4 @@ Designed for modern web applications with optimized builds, reusable UI elements
 
 ---
 
-# 📁 Project Structure
 
